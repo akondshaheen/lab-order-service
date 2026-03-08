@@ -1,0 +1,70 @@
+logging:
+  level:
+    org.flywaydb: DEBUG
+
+spring:
+  #datasource
+  #Connects to PostgreSQL (match values from docker-compose.yml)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/laborderhub
+    username: lab
+    password: temp
+
+    #JPA
+    #Hibernate is the default JPA implementation in Spring Boot.
+    #JPA is just a standard interface (specification) for working with databases in Java.
+    #Hibernate is the actual engine that does the real work (translating Java objects to SQL,
+    #handling queries, saving entities, etc.)
+  jpa:
+    hibernate:
+      ddl-auto: none
+      #Data Definition Language. normally can
+      #create → drop & recreate tables on startup
+      #update → change schema to match entities
+      #validate → check schema matches entities (fail if not)
+      #create-drop → create on start, drop on shutdown
+      #none
+
+  #flyway
+  ##Enables database migrations (looks for scripts in db/migration).
+  #Flyway migration scripts are versioned SQL files (named like V1__create_table.sql) that allow you to safely create,
+  #modify, or delete database structures such as tables, columns, indexes, and constraints in a controlled, repeatable way.
+  #They run automatically when your Spring Boot app starts (if Flyway is enabled), applying only the new changes in sequence
+  #while tracking what's already been executed in a history table, ensuring every environment has the same schema without
+  #manual intervention.
+  #While their primary purpose is schema evolution, you can also include data operations like INSERT, UPDATE, or DELETE
+  #in these scripts for tasks such as seeding initial data or migrating existing records during structural changes.
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    validate-on-migrate: false
+  #rabbitmq
+  #Connects to your local RabbitMQ container.
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: temp
+    connection-timeout: 5s
+    dynamic: true
+    listener:
+      simple:
+        auto-startup: false
+
+  #Localstack
+  #Overrides AWS endpoint to point to LocalStack (dummy credentials for local dev).
+  #LocalStack is a local AWS emulator.
+  #It runs on your machine and pretends to be AWS (S3, SQS, etc.).
+  #Instead of calling: https://s3.eu-west-1.amazo+naws.com
+  #We call: http://localhost:4566
+  #Port 4566 is LocalStack’s default port.
+cloud:
+  aws:
+    endpoint: http://localhost:4566
+    region:
+      static: eu-west-1
+    credentials:
+      access-key: admin
+      secret-key: temp
+    s3:
+      path-style-access-enabled: true

@@ -1,0 +1,77 @@
+
+# We use the keyword 'services' to start to create services.
+# Docker Compose works with services. 1 service = 1 container.
+services:
+  # The name of this service is "database"
+  database:
+    # Official Postgres image from DockerHub (we use the last version)
+    image: "postgres:18.2"
+
+    # By default, a Postgres database is running on the 5432 port.
+    # If we want to access the database from our computer (outside the container),
+    # we must share the port with our computer's port.
+    # The syntax is [port we want on our machine]:[port we want to retrieve in the container]
+    # Note: We are free to change our computer's port,
+    # but take into consideration that it will change the way
+    # We are connecting to your database.
+    ports:
+      - 5432:5432
+
+    environment:
+      POSTGRES_USER: lab # The PostgreSQL user (useful to connect to the database)
+      POSTGRES_PASSWORD: temp # The PostgreSQL password (useful to connect to the database)
+      POSTGRES_DB: laborderhub # The PostgreSQL default database (automatically created at first launch)
+
+    ####
+    ## If we want to use a `.env` file, please comment the `environment` section.
+    ####
+
+    # The `env_file` tag allows us to declare an environment file
+    #env_file:
+    #  - .env # The name of your environment file (the one at the repository root)
+
+    ####
+    ## If we want to persist the database data, please uncomment the lines below.
+    ####
+
+    # The `volumes` tag allows us to share a folder with our container.
+    # Its syntax is as follows: [folder path on our machine]:[folder path to retrieve in the container]
+    volumes:
+      # In this example, we share the folder `db-data` in our root repository, with the default PostgreSQL data path.
+      # It means that every time the repository is modifying the data inside
+      # of `/var/lib/postgresql/data/`, automatically the change will appear in `db-data`.
+      # We don't need to create the `db-data` folder. Docker Compose will do it for you.
+      - ./postdb-data/:/var/lib/postgresql/
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports:
+      - '4369:4369'
+      - '5551:5551'
+      - '5552:5552'
+      - '5672:5672'
+      - '25672:25672'
+      - '15672:15672'
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=temp
+      - RABBITMQ_SECURE_PASSWORD=yes
+      - RABBITMQ_LOGS=-
+    volumes:
+      - 'rabbitmq_data:/var/lib/rabbitmq'
+
+  localstack:
+    container_name: "localstack"
+    image: localstack/localstack
+    ports:
+      - "127.0.0.1:4566:4566"            # LocalStack Gateway
+      - "127.0.0.1:4510-4559:4510-4559"  # external services port range
+    environment:
+      # LocalStack configuration: https://docs.localstack.cloud/references/configuration/
+      - DEBUG=${DEBUG:-0}
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+
+volumes: # Define the volume here at the root level
+  rabbitmq_data:
+    driver: local
